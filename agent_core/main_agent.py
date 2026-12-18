@@ -4,6 +4,7 @@ import time
 from folder_watcher import start_watching
 from tree_parser import build_full_tree
 from html_generator import generate_site
+from image_optimizer import optimize_images
 
 class PortfolioAgent:
     def __init__(self, root_dir):
@@ -22,6 +23,10 @@ class PortfolioAgent:
         self.transition("TRIGGERED")
         
         try:
+            # 0. Shrink newly added large images for the web
+            self.transition("OPTIMIZING_IMAGES")
+            optimize_images(self.root_dir)
+
             # 1. Tree Parsing
             self.transition("TREE_PARSING")
             tree_data = build_full_tree(self.root_dir)
@@ -49,7 +54,11 @@ def main():
     
     # Initial build
     agent.trigger_build()
-    
+
+    # `python main_agent.py --once`: build a single time without watching
+    if '--once' in sys.argv:
+        return
+
     # Start watching
     observer = start_watching(root_dir, agent.trigger_build)
     
