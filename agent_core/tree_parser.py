@@ -6,13 +6,15 @@ SUPPORTED_MEDIA = {'.jpg', '.png', '.gif', '.pdf'}
 SUPPORTED_TEXT = {'.txt'}
 MAX_FILE_SIZE = 100 * 1024 * 1024  # 100MB
 
-# 이름순 정렬과 상관없이 항상 맨 뒤에 놓을 하위 폴더
+# 이름순 정렬과 상관없이 항상 맨 앞 / 맨 뒤에 놓을 하위 폴더
+SORT_FIRST = {'포스터'}
 SORT_LAST = {'공통하단'}
 
 
 def _folder_sort_key(name):
     nfc = unicodedata.normalize('NFC', name)
-    return (nfc in SORT_LAST, nfc)
+    group = 0 if nfc in SORT_FIRST else 2 if nfc in SORT_LAST else 1
+    return (group, nfc)
 
 def parse_profile(root_dir):
     profile_path = os.path.join(root_dir, 'profile.txt')
