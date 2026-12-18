@@ -43,6 +43,11 @@
         .animate-float {
             animation: float 6s ease-in-out infinite;
         }
+
+        /* Lightbox: tall images (detail pages) keep their real size and scroll */
+        #lightbox-img { max-width: 90vw; max-height: 80vh; object-fit: contain; }
+        #lightbox-img.lb-tall { max-height: none; width: auto; height: auto; }
+        #lightbox-inner.lb-tall { justify-content: flex-start; }
     </style>
 </head>
 <body class="bg-white text-gray-900">
@@ -168,18 +173,20 @@
     </div>
 
     <!-- Lightbox Modal (shared by gallery grid and inline image links) -->
-    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center opacity-0 transition-opacity duration-300" onclick="closeLightbox()">
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md overflow-y-auto opacity-0 transition-opacity duration-300" onclick="closeLightbox()">
         <!-- Close Button -->
-        <button class="absolute top-6 right-6 text-white/80 hover:text-white transition-colors p-2 focus:outline-none" aria-label="Close lightbox" onclick="closeLightbox()">
+        <button class="fixed top-6 right-6 z-10 text-white/80 hover:text-white bg-black/40 rounded-full transition-colors p-2 focus:outline-none" aria-label="Close lightbox" onclick="closeLightbox()">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
         </button>
 
         <!-- Modal Content -->
-        <div class="relative max-w-[90vw] max-h-[85vh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
-            <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl transition-transform duration-300 scale-95">
-            <p id="lightbox-caption" class="text-white/90 text-sm mt-4 font-semibold tracking-wide text-center"></p>
+        <div id="lightbox-inner" class="min-h-full flex flex-col items-center justify-center px-4 py-16">
+            <div class="relative flex flex-col items-center" onclick="event.stopPropagation()">
+                <img id="lightbox-img" src="" alt="" class="rounded-lg shadow-2xl transition-transform duration-300 scale-95">
+                <p id="lightbox-caption" class="text-white/90 text-sm mt-4 font-semibold tracking-wide text-center"></p>
+            </div>
         </div>
     </div>
 
@@ -189,7 +196,18 @@
         const modal = document.getElementById('lightbox-modal');
         const img = document.getElementById('lightbox-img');
         const caption = document.getElementById('lightbox-caption');
+        const inner = document.getElementById('lightbox-inner');
 
+        // Images more than twice as tall as wide (detail pages) are shown at
+        // their real size and scrolled, instead of being shrunk to fit.
+        img.classList.remove('lb-tall');
+        inner.classList.remove('lb-tall');
+        img.onload = function () {
+            const tall = img.naturalHeight > img.naturalWidth * 2;
+            img.classList.toggle('lb-tall', tall);
+            inner.classList.toggle('lb-tall', tall);
+            modal.scrollTop = 0;
+        };
         img.src = src;
         img.alt = title;
         caption.textContent = title;

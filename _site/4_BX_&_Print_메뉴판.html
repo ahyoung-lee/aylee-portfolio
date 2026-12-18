@@ -43,6 +43,11 @@
         .animate-float {
             animation: float 6s ease-in-out infinite;
         }
+
+        /* Lightbox: tall images (detail pages) keep their real size and scroll */
+        #lightbox-img { max-width: 90vw; max-height: 80vh; object-fit: contain; }
+        #lightbox-img.lb-tall { max-height: none; width: auto; height: auto; }
+        #lightbox-inner.lb-tall { justify-content: flex-start; }
     </style>
 </head>
 <body class="bg-white text-gray-900">
@@ -115,7 +120,7 @@
     <li class="group/d1 relative">
         
             
-            <a href="3_Web_Contents.html" 
+            <a href="3_Web_Contents_강남언니app_덴서티.html" 
                onclick="handleCategoryClick(event, this, 'submenu-3_Web_Contents')"
                class="flex items-center justify-between py-2 px-3 text-sm font-bold text-gray-900 rounded-lg hover:bg-gray-50 transition-all duration-200">
                 <span>3 Web Contents</span>
@@ -133,7 +138,7 @@
     <li class="group/d2 relative">
         
             
-            <a href="3_Web_Contents_강남언니app.html" 
+            <a href="3_Web_Contents_강남언니app_덴서티.html" 
                onclick="handleCategoryClick(event, this, 'submenu-3_Web_Contents_강남언니app')"
                class="flex items-center justify-between py-1.5 px-2 text-sm text-gray-600 rounded-md hover:text-black hover:bg-gray-50 transition-all duration-200">
                 <span>강남언니app</span>
@@ -146,16 +151,6 @@
                  class="max-h-0 opacity-0 invisible overflow-hidden transition-all duration-500 ease-in-out group-hover/d2:max-h-[500px] group-hover/d2:opacity-100 group-hover/d2:visible pl-4 mt-1 border-l border-gray-100 ml-2 mb-1">
                 
 <ul class="space-y-1">
-    
-    
-    <li>
-        
-        <a href="3_Web_Contents_강남언니app_공통하단.html" 
-           class="block py-1 px-2 text-xs rounded-md transition-all duration-200 text-gray-500 hover:text-black hover:bg-gray-50">
-            공통하단
-        </a>
-    </li>
-    
     
     
     <li>
@@ -207,6 +202,16 @@
     </li>
     
     
+    
+    <li>
+        
+        <a href="3_Web_Contents_강남언니app_공통하단.html" 
+           class="block py-1 px-2 text-xs rounded-md transition-all duration-200 text-gray-500 hover:text-black hover:bg-gray-50">
+            공통하단
+        </a>
+    </li>
+    
+    
 </ul>
 
             </div>
@@ -242,7 +247,7 @@
     <li class="group/d2 relative">
         
             
-            <a href="3_Web_Contents_상세페이지.html" 
+            <a href="3_Web_Contents_상세페이지_나르지닌1.html" 
                onclick="handleCategoryClick(event, this, 'submenu-3_Web_Contents_상세페이지')"
                class="flex items-center justify-between py-1.5 px-2 text-sm text-gray-600 rounded-md hover:text-black hover:bg-gray-50 transition-all duration-200">
                 <span>상세페이지</span>
@@ -378,7 +383,7 @@
     <li class="group/d1 relative">
         
             
-            <a href="4_BX_&_Print.html" 
+            <a href="4_BX_&_Print_대소봉투.html" 
                onclick="handleCategoryClick(event, this, 'submenu-4_BX_&_Print')"
                class="flex items-center justify-between py-2 px-3 text-sm font-bold text-gray-900 rounded-lg hover:bg-gray-50 transition-all duration-200">
                 <span>4 BX & Print</span>
@@ -492,7 +497,7 @@
     <li class="group/d2 relative">
         
             
-            <a href="4_BX_&_Print_패키지.html" 
+            <a href="4_BX_&_Print_패키지_나르지닌.html" 
                onclick="handleCategoryClick(event, this, 'submenu-4_BX_&_Print_패키지')"
                class="flex items-center justify-between py-1.5 px-2 text-sm text-gray-600 rounded-md hover:text-black hover:bg-gray-50 transition-all duration-200">
                 <span>패키지</span>
@@ -709,18 +714,20 @@ if (typeof handleCategoryClick !== 'function') {
     </div>
 
     <!-- Lightbox Modal (shared by gallery grid and inline image links) -->
-    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center opacity-0 transition-opacity duration-300" onclick="closeLightbox()">
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md overflow-y-auto opacity-0 transition-opacity duration-300" onclick="closeLightbox()">
         <!-- Close Button -->
-        <button class="absolute top-6 right-6 text-white/80 hover:text-white transition-colors p-2 focus:outline-none" aria-label="Close lightbox" onclick="closeLightbox()">
+        <button class="fixed top-6 right-6 z-10 text-white/80 hover:text-white bg-black/40 rounded-full transition-colors p-2 focus:outline-none" aria-label="Close lightbox" onclick="closeLightbox()">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
         </button>
 
         <!-- Modal Content -->
-        <div class="relative max-w-[90vw] max-h-[85vh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
-            <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl transition-transform duration-300 scale-95">
-            <p id="lightbox-caption" class="text-white/90 text-sm mt-4 font-semibold tracking-wide text-center"></p>
+        <div id="lightbox-inner" class="min-h-full flex flex-col items-center justify-center px-4 py-16">
+            <div class="relative flex flex-col items-center" onclick="event.stopPropagation()">
+                <img id="lightbox-img" src="" alt="" class="rounded-lg shadow-2xl transition-transform duration-300 scale-95">
+                <p id="lightbox-caption" class="text-white/90 text-sm mt-4 font-semibold tracking-wide text-center"></p>
+            </div>
         </div>
     </div>
 
@@ -730,7 +737,18 @@ if (typeof handleCategoryClick !== 'function') {
         const modal = document.getElementById('lightbox-modal');
         const img = document.getElementById('lightbox-img');
         const caption = document.getElementById('lightbox-caption');
+        const inner = document.getElementById('lightbox-inner');
 
+        // Images more than twice as tall as wide (detail pages) are shown at
+        // their real size and scrolled, instead of being shrunk to fit.
+        img.classList.remove('lb-tall');
+        inner.classList.remove('lb-tall');
+        img.onload = function () {
+            const tall = img.naturalHeight > img.naturalWidth * 2;
+            img.classList.toggle('lb-tall', tall);
+            inner.classList.toggle('lb-tall', tall);
+            modal.scrollTop = 0;
+        };
         img.src = src;
         img.alt = title;
         caption.textContent = title;

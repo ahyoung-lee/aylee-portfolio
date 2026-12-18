@@ -1,7 +1,34 @@
 import os
 import json
+import html
 from jinja2 import Environment, FileSystemLoader
 from llm_parser import parse_text_content
+
+
+def _page_name(node):
+    return node['path'].replace('/', '_').replace(' ', '_') + '.html'
+
+
+def _assign_landing_pages(nodes):
+    """Give every node a 'landing_page': its own page if it has files,
+    otherwise the landing page of its first child (so an empty folder such as
+    강남언니app opens straight onto 덴서티)."""
+    for node in nodes:
+        _assign_landing_pages(node.get('children', []))
+        if not node.get('files') and node.get('children'):
+            node['landing_page'] = node['children'][0]['landing_page']
+        else:
+            node['landing_page'] = _page_name(node)
+
+
+def _redirect_html(target):
+    attr = html.escape(target, quote=True)
+    return (
+        '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="UTF-8">'
+        f'<meta http-equiv="refresh" content="0; url={attr}">'
+        f'<script>location.replace({json.dumps(target)});</script>'
+        f'</head><body><a href="{attr}">{attr}</a></body></html>\n'
+    )
 
 def generate_site(tree_data, root_dir):
     templates_dir = os.path.join(root_dir, 'templates')
@@ -10,7 +37,8 @@ def generate_site(tree_data, root_dir):
     
     env = Environment(loader=FileSystemLoader(templates_dir))
     layout_tpl = env.get_template('layout.html')
-    
+    _assign_landing_pages(tree_data.get('categories', []))
+
     # 1. Generate Index
     index_html = layout_tpl.render(
         tree_data=tree_data,
@@ -33,9 +61,15 @@ def _generate_subpages(env, tree_data, categories, out_dir, root_dir):
     for cat in categories:
         # Create output path
         # Flatten path for HTML name
-        path_name = cat['path'].replace('/', '_').replace(' ', '_')
-        page_name = f"{path_name}.html"
-        
+        page_name = _page_name(cat)
+
+        # A folder with no files of its own just forwards to its first child
+        if cat['landing_page'] != page_name:
+            with open(os.path.join(out_dir, page_name), 'w', encoding='utf-8') as f:
+                f.write(_redirect_html(cat['landing_page']))
+            _generate_subpages(env, tree_data, cat['children'], out_dir, root_dir)
+            continue
+
         # Decide content (Gallery or Blog)
         # Separate media and text files
         media_files = [f for f in cat.get('files', []) if f['type'] == 'media']
